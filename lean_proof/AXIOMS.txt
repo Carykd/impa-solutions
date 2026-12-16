@@ -1,0 +1,16 @@
+'level72_no_verified_seq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ check72._native.native_decide.ax_1_1,
+ mergedValid72._native.native_decide.ax_1_1,
+ targetsEqual72._native.native_decide.ax_1_1]
+'level73_no_verified_seq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ check73._native.native_decide.ax_1_1,
+ mergedValid73._native.native_decide.ax_1_1,
+ targetsEqual73._native.native_decide.ax_1_1]
+'check72' depends on axioms: [propext, Classical.choice, Quot.sound, check72._native.native_decide.ax_1_1]
+'check73' depends on axioms: [propext, Classical.choice, Quot.sound, check73._native.native_decide.ax_1_1]
+'mergedValid72' depends on axioms: [propext, Classical.choice, Quot.sound, mergedValid72._native.native_decide.ax_1_1]
+'mergedValid73' depends on axioms: [propext, Classical.choice, Quot.sound, mergedValid73._native.native_decide.ax_1_1]
