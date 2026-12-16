@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>IMPA 关卡图谱</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="关卡列表">
+      <div class="brand">
+        <div class="brand-mark">IMPA</div>
+        <div>
+          <h1>关卡图谱</h1>
+          <p>80 关 · 回放 / 验证 / 报告</p>
+        </div>
+      </div>
+      <div class="global-stats" id="globalStats"></div>
+      <div class="sidebar-controls">
+        <label class="search-box">
+          <span>⌕</span>
+          <input id="searchInput" type="search" inputmode="numeric" placeholder="搜索关卡号…" autocomplete="off">
+        </label>
+        <div class="filter-tabs" id="filterTabs" role="tablist" aria-label="筛选关卡">
+          <button type="button" class="filter-tab active" data-filter="all">全部</button>
+          <button type="button" class="filter-tab" data-filter="solved">有解</button>
+          <button type="button" class="filter-tab" data-filter="unknown">未知</button>
+          <button type="button" class="filter-tab" data-filter="impossible">无解</button>
+        </div>
+      </div>
+      <div class="level-list" id="levelList" role="list"></div>
+      <div class="sidebar-footer">
+        <button type="button" class="btn ghost" id="openOverviewBtn">报告总表</button>
+        <button type="button" class="btn ghost" id="openLegendBtn">规则与图例</button>
+        <a class="btn ghost" href="gifs.html" target="_blank" rel="noopener">GIF 步骤</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="title-block">
+          <div class="eyebrow" id="levelEyebrow">LEVEL —</div>
+          <div class="title-row">
+            <h2 id="levelTitle">—</h2>
+            <span class="status-badge" id="statusBadge">—</span>
+          </div>
+          <p class="subtitle" id="levelSubtitle">—</p>
+        </div>
+        <div class="top-actions">
+          <a class="btn" id="gifLink" href="gifs/lv01.gif" target="_blank" rel="noopener">本关 GIF</a>
+          <button type="button" class="btn primary" id="copyMarkdownBtn">复制本关 Markdown</button>
+          <button type="button" class="btn" id="copySeqBtn">复制序列</button>
+          <button type="button" class="btn" id="downloadJsonBtn">下载 JSON</button>
+          <button type="button" class="btn" id="printBtn">打印</button>
+        </div>
+      </header>
+
+      <section class="summary-grid" id="summaryGrid" aria-label="关卡摘要"></section>
+
+      <section class="workspace">
+        <div class="board-panel panel">
+          <div class="panel-head">
+            <div>
+              <h3>棋盘回放</h3>
+              <span class="panel-sub" id="boardSubtitle">—</span>
+            </div>
+            <div class="board-toggles">
+              <label><input type="checkbox" id="showEdges" checked> 影响连线</label>
+              <label><input type="checkbox" id="showTargets"> 目标数字</label>
+              <label><input type="checkbox" id="showDelta" checked> 变化箭头</label>
+            </div>
+          </div>
+          <div class="board-wrap" id="boardWrap">
+            <div class="board-stage" id="boardStage">
+              <div class="board" id="board" aria-label="关卡棋盘"></div>
+              <svg class="board-edges" id="boardEdges" aria-hidden="true"></svg>
+            </div>
+            <div class="board-empty" id="boardEmpty" hidden></div>
+          </div>
+          <div class="playback" id="playback">
+            <button type="button" class="icon-btn" id="firstBtn" title="初始状态（Home）">⏮</button>
+            <button type="button" class="icon-btn" id="prevBtn" title="上一步（←）">◀</button>
+            <button type="button" class="icon-btn play" id="playBtn" title="播放 / 暂停（空格）">▶</button>
+            <button type="button" class="icon-btn" id="nextBtn" title="下一步（→）">▶</button>
+            <button type="button" class="icon-btn" id="lastBtn" title="终局（End）">⏭</button>
+            <div class="step-slider-wrap">
+              <input type="range" id="stepSlider" min="0" max="0" value="0" step="1" aria-label="步骤">
+            </div>
+            <div class="playback-meta">
+              <span id="stepReadout" class="mono">0 / 0</span>
+              <span id="parityBadge" class="mini-badge">parity 0</span>
+              <span id="winBadge" class="mini-badge win" hidden>WIN</span>
+            </div>
+            <label class="speed-control">速度
+              <select id="speedSelect">
+                <option value="1200">0.5×</option>
+                <option value="700" selected>1×</option>
+                <option value="380">2×</option>
+                <option value="180">4×</option>
+              </select>
+            </label>
+          </div>
+          <div class="timeline-wrap">
+            <div class="timeline-head">
+              <span>点击序列</span>
+              <span id="timelineInfo" class="muted">—</span>
+            </div>
+            <div class="timeline" id="timeline"></div>
+          </div>
+        </div>
+
+        <div class="side-col">
+          <section class="panel current-panel">
+            <div class="panel-head">
+              <h3>当前步骤</h3>
+              <span class="panel-sub" id="stepBadge">—</span>
+            </div>
+            <div id="currentStepBox" class="step-box"></div>
+          </section>
+
+          <section class="panel detail-panel">
+            <div class="panel-head">
+              <h3>方块详情</h3>
+              <span class="panel-sub" id="blockDetailSub">点击棋盘方块查看</span>
+            </div>
+            <div id="blockDetail" class="block-detail"></div>
+          </section>
+
+          <section class="panel state-panel">
+            <div class="panel-head">
+              <h3>状态总表</h3>
+              <span class="panel-sub" id="stateMatch">—</span>
+            </div>
+            <div class="state-table-wrap">
+              <table class="state-table" id="stateTable">
+                <thead>
+                  <tr><th>#</th><th>类型</th><th>初</th><th>当前</th><th>目标</th><th>匹配</th></tr>
+                </thead>
+                <tbody id="stateTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="panel report-panel">
+        <div class="panel-head">
+          <div>
+            <h3>报告摘要与复现</h3>
+            <span class="panel-sub">用于写报告的核查要点与可复制文本</span>
+          </div>
+          <div class="report-actions">
+            <button type="button" class="btn" id="copyProofBtn">复制证明摘要</button>
+            <button type="button" class="btn" id="copyReportBlockBtn">复制本关完整块</button>
+          </div>
+        </div>
+        <div id="reportBox" class="report-box"></div>
+      </section>
+
+      <footer class="page-footer">
+        <span>数据：<code>levels.json</code> + <code>solutions.json</code> + <code>optimal_progress.json</code> · 模拟器：<code>solver.py</code> · 证明审计：<code>CERTIFICATION.md</code></span>
+        <span id="footerMeta" class="mono"></span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="overviewModal" hidden>
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="overviewTitle">
+      <div class="modal-head">
+        <div>
+          <h3 id="overviewTitle">全部关卡报告总表</h3>
+          <p class="muted">点击任意行跳转到该关；可复制 Markdown 表格到报告。</p>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn primary" id="copyOverviewBtn">复制 Markdown 总表</button>
+          <button type="button" class="btn ghost modal-close" data-close="overviewModal">关闭</button>
+        </div>
+      </div>
+      <div class="modal-body overview-body">
+        <table class="overview-table" id="overviewTable">
+          <thead>
+            <tr><th>关卡</th><th>状态</th><th>方块数</th><th>类型构成</th><th>解长 / 结论</th><th>真机</th><th>文件</th></tr>
+          </thead>
+          <tbody id="overviewBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="legendModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="legendTitle">
+      <div class="modal-head">
+        <div>
+          <h3 id="legendTitle">规则与图例</h3>
+          <p class="muted">模型规则来自 <code>solver.py</code>，方块来自 <code>levels.json</code>。</p>
+        </div>
+        <button type="button" class="btn ghost modal-close" data-close="legendModal">关闭</button>
+      </div>
+      <div class="modal-body legend-body" id="legendBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="copyModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="copyModalTitle">
+      <div class="modal-head">
+        <div>
+          <h3 id="copyModalTitle">复制文本</h3>
+          <p class="muted" id="copyHint">浏览器没有允许自动写入剪贴板，文本已为你选中，请按 Ctrl+C（macOS 为 ⌘C）复制。</p>
+        </div>
+        <button type="button" class="btn ghost modal-close" data-close="copyModal">关闭</button>
+      </div>
+      <div class="modal-body">
+        <textarea id="copyArea" class="copy-area" readonly spellcheck="false"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

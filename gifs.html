@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>IMPA Lv1–80 解题步骤 GIF</title>
+  <style>
+    :root {
+      --bg: #080d19; --panel: #111a2e; --panel2: #162139; --border: rgba(148,163,184,.16);
+      --text: #e8eef8; --muted: #8b9bb4; --accent: #60a5fa; --green: #34d399; --red: #fb7185;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      --mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: var(--sans); color: var(--text); font-size: 14px; line-height: 1.55;
+      background:
+        radial-gradient(1100px 560px at 10% -10%, rgba(59,130,246,.12), transparent 60%),
+        radial-gradient(900px 520px at 100% 0%, rgba(139,92,246,.10), transparent 60%),
+        var(--bg);
+    }
+    .wrap { max-width: 1480px; margin: 0 auto; padding: 26px 22px 54px; }
+    header { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 16px; }
+    h1 { margin: 0; font-size: 26px; letter-spacing: .01em; }
+    .sub { margin: 6px 0 0; color: var(--muted); font-size: 13px; max-width: 880px; }
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      color: var(--text); background: var(--panel); border: 1px solid var(--border);
+      border-radius: 9px; padding: 8px 12px; font-size: 12px;
+    }
+    .btn:hover { border-color: rgba(96,165,250,.55); color: #fff; }
+    .btn.primary { background: linear-gradient(135deg, rgba(59,130,246,.22), rgba(139,92,246,.18)); border-color: rgba(96,165,250,.4); }
+    .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 16px 0 14px; }
+    .tab { border: 1px solid var(--border); background: rgba(17,26,46,.75); color: var(--muted); border-radius: 8px; padding: 7px 12px; cursor: pointer; font: inherit; font-size: 12px; }
+    .tab.active { color: var(--text); background: var(--panel2); border-color: rgba(148,163,184,.35); }
+    .search { margin-left: auto; border: 1px solid var(--border); background: var(--panel); border-radius: 8px; padding: 7px 10px; color: var(--text); width: 180px; font: inherit; font-size: 12px; outline: none; }
+    .search:focus { border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .card img { display: block; width: 100%; height: auto; background: #080d19; aspect-ratio: 4 / 3; object-fit: contain; }
+    .meta { padding: 9px 11px 10px; display: flex; flex-direction: column; gap: 5px; }
+    .meta-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .lv { font-family: var(--mono); font-weight: 800; font-size: 14px; }
+    .pill { font-size: 11px; border-radius: 99px; padding: 2px 8px; border: 1px solid var(--border); white-space: nowrap; }
+    .pill.solved { color: var(--green); border-color: rgba(52,211,153,.35); background: rgba(52,211,153,.08); }
+    .pill.impossible { color: var(--red); border-color: rgba(251,113,133,.35); background: rgba(251,113,133,.08); }
+    .detail { color: var(--muted); font-size: 11px; display: flex; justify-content: space-between; gap: 8px; }
+    .detail a { color: var(--accent); text-decoration: none; }
+    .detail a:hover { text-decoration: underline; }
+    .empty { color: var(--muted); padding: 24px 4px; display: none; }
+    footer { color: var(--muted); font-size: 11px; margin-top: 22px; line-height: 1.7; }
+    code { font-family: var(--mono); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>IMPA · Lv1–80 解题步骤 GIF</h1>
+        <p class="sub">每张 GIF 自动循环播放该关的点击过程：高亮当前点击方块，绿色/红色标记状态升/降，终局显示 WIN。Lv72、Lv73 为已证明无解海报。GIF 点击可打开原图或下载。</p>
+      </div>
+      <div class="nav-links">
+        <a class="btn primary" href="index.html">← 打开交互式回放网站</a>
+        <a class="btn" href="https://github.com/Carykd/impa-solutions" target="_blank" rel="noopener">GitHub 仓库</a>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <button class="tab active" data-filter="all">全部 80</button>
+      <button class="tab" data-filter="solved">最短解 78</button>
+      <button class="tab" data-filter="impossible">无解证明 2</button>
+      <input id="search" class="search" type="search" placeholder="搜索关卡号，如 75">
+    </div>
+
+    <div id="grid" class="grid"></div>
+    <div id="empty" class="empty">没有匹配的关卡。</div>
+
+    <footer>
+      数据：<code>data/levels.json</code> + <code>data/solutions.json</code>；状态由 <code>tools/solver.py</code> 的 <code>Level.apply</code> 生成。
+      全部 78 个可解关卡均为已证明最短（OPTIMAL）；Lv72/Lv73 的 Lean 4 无解证明见 <a href="CERTIFICATION.md" style="color:var(--accent)">CERTIFICATION.md</a>。
+    </footer>
+  </div>
+  <script src="data.js"></script>
+  <script>
+    (function () {
+      const DATA = window.IMPA_DATA;
+      let filter = 'all';
+      let query = '';
+      const grid = document.getElementById('grid');
+      const empty = document.getElementById('empty');
+      const tabs = document.querySelectorAll('.tab');
+      const search = document.getElementById('search');
+
+      function render() {
+        const cards = [];
+        for (let n = 1; n <= 80; n++) {
+          const lv = DATA.levels[String(n)];
+          if (filter !== 'all' && lv.status !== filter) continue;
+          if (query && !String(n).includes(query) && !`lv${n}`.includes(query)) continue;
+          const num = String(n).padStart(2, '0');
+          const lenText = lv.solution ? `${lv.solution.length} 步 · ${lv.N} 块` : `无解（已证明） · ${lv.N} 块`;
+          const pill = lv.status === 'solved'
+            ? '<span class="pill solved">最短解（已证）</span>'
+            : '<span class="pill impossible">无解（已证明）</span>';
+          cards.push(`<article class="card" data-level="${n}" data-status="${lv.status}">
+            <a href="gifs/lv${num}.gif" target="_blank" rel="noopener" title="打开 Lv${n} GIF 原图">
+              <img src="gifs/lv${num}.gif" loading="lazy" decoding="async" alt="Lv${n} 解题步骤 GIF">
+            </a>
+            <div class="meta">
+              <div class="meta-top"><span class="lv">Lv ${num}</span>${pill}</div>
+              <div class="detail"><span>${lenText}</span><a href="index.html#level=${n}">打开交互回放 →</a></div>
+            </div>
+          </article>`);
+        }
+        grid.innerHTML = cards.join('');
+        empty.style.display = cards.length ? 'none' : 'block';
+      }
+
+      tabs.forEach((btn) => btn.addEventListener('click', () => {
+        filter = btn.dataset.filter;
+        tabs.forEach((x) => x.classList.toggle('active', x === btn));
+        render();
+      }));
+      search.addEventListener('input', (ev) => {
+        query = ev.target.value.trim().toLowerCase();
+        render();
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>
