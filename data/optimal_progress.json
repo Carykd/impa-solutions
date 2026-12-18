@@ -1965,8 +1965,15 @@
    20
   ],
   "len": 25,
-  "optimal": false,
-  "log": []
+  "optimal": true,
+  "log": [
+   [
+    24,
+    "INFEASIBLE",
+    0.0,
+    "re-verified under fixed MoveBlock model"
+   ]
+  ]
  },
  "80": {
   "seq": [
