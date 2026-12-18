@@ -38,9 +38,9 @@ Lv72/Lv73 无解结论正是因为这个 bug：旧模型下这两关的根乘积
   `impa-solutions/tools/solver.py` 同步修正。
 - 全部 80 关解已更新：`solutions.json`、`solutions_fixed.json`、`optimal_progress.json`、`impa-solutions/data/*`。
   每关逐步验证：`checked=true`、首次 `win` 在最后一步、终态命中目标（`verify_all.py`：solutions 80 / bad [] / missing []）。
-- **总步数 903；修正后模型下 79 关已证明最短**（Lv1–39 用 BFS 重跑；不含 MoveBlock 的关卡模型未变；
+- **总步数 903；修正后模型下 80 关全部已证明最短**（Lv1–39 用 BFS 重跑；不含 MoveBlock 的关卡模型未变；
   51、52、67、68、69、70 用 SAT 编码检验 H−1 UNSAT；71（H=15）、72（H=16）、73（H=22）、76（H=19）由 CP-SAT 精确模型检验 INFEASIBLE；
-  75、77、78、79、80 由必要条件下界模型 `compact_lb` / `compact_lb3` 检验 H−1 INFEASIBLE；其余非 MoveBlock 关卡沿用旧证明）。
+  75、77、78、79、80 由必要条件下界模型 `compact_lb` / `compact_lb3` 检验 H−1 INFEASIBLE；74 由 `compact_lb3`（K=6）检验 H=24 INFEASIBLE；其余非 MoveBlock 关卡沿用旧证明）。
 - 含 MoveBlock 的 16 关变化：
   - 变短：Lv51 10→7、Lv52 10→9、Lv77 31→28（先降到 30，进一步找到 28 步解；已证最短：H=27 INFEASIBLE）、Lv78 26→25；
   - 旧解失效已重算并验证：Lv67 11（已证最短）、Lv70 12（已证最短）、Lv74 25、Lv75 24（已证最短）、Lv76 20、Lv79 25；
@@ -48,7 +48,7 @@ Lv72/Lv73 无解结论正是因为这个 bug：旧模型下这两关的根乘积
   - Lv73：新解 **23 步（已证最短：H=22 INFEASIBLE）** `[36, 42, 41, 18, 39, 17, 1, 38, 39, 0, 1, 34, 10, 34, 9, 8, 14, 40, 2, 11, 15, 19, 16]`；
   - Lv68 18、Lv69 10（原解仍有效，已证最短）；Lv71 16、Lv80 26（原解仍有效，且已在修正后模型下证明最短）。
   - Lv79：新解 25 步，已由 `compact_lb3` 验证 H=24 INFEASIBLE（已证最短）。
-  - 尚未证明最短（H−1 精确检验 UNKNOWN/超时，不代表无解）：仅 Lv74（25 步；下界模型显示 ≥24 步）。
+  - Lv74：25 步解，已由 `compact_lb3`（K=6，保留末 6 次事件位置并反向模拟）验证 H=24 INFEASIBLE（25 步最短）。
 
 ## 5. 仍需注意
 
