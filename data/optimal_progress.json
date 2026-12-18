@@ -1704,8 +1704,15 @@
    8
   ],
   "len": 17,
-  "optimal": false,
-  "log": []
+  "optimal": true,
+  "log": [
+   [
+    16,
+    "INFEASIBLE",
+    0.0,
+    "re-verified under fixed MoveBlock model"
+   ]
+  ]
  },
  "73": {
   "seq": [
@@ -1734,8 +1741,15 @@
    16
   ],
   "len": 23,
-  "optimal": false,
-  "log": []
+  "optimal": true,
+  "log": [
+   [
+    22,
+    "INFEASIBLE",
+    0.0,
+    "re-verified under fixed MoveBlock model"
+   ]
+  ]
  },
  "74": {
   "seq": [
@@ -1831,8 +1845,15 @@
    11
   ],
   "len": 20,
-  "optimal": false,
-  "log": []
+  "optimal": true,
+  "log": [
+   [
+    19,
+    "INFEASIBLE",
+    0.0,
+    "re-verified under fixed MoveBlock model"
+   ]
+  ]
  },
  "77": {
   "seq": [

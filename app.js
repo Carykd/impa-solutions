@@ -842,9 +842,9 @@
       </ul>
       <h4>状态含义（严格区分）</h4>
       <ul>
-        <li><b style="color:var(--green)">最短解（已证）</b>：74 关。<code>solutions.json</code> 点击序列均通过 <code>solver.verify</code> 逐点击复验（全部 checked=true、首次 WIN 在最后一步、终点命中目标），且在修正后的模型下已证明不存在更短合法序列（见 <code>CERTIFICATION.md</code>）。★ 表示当前保存序列另有真机复验记录（Lv1/53/64/71）。Lv61 历史真机验证的是旧 55 步合法序列（含可删循环）；现保存 19 步最短解。</li>
-        <li><b style="color:var(--amber)">已验证解</b>：Lv72、Lv73、Lv74、Lv76、Lv77、Lv79 共 6 关。点击序列逐步验证通过，但这些关卡含 MoveBlock；旧模型下的最短性证明不适用于修正后的规则，暂未重新证明最短（H−1 精确检验为 UNKNOWN/超时，不代表无解）。</li>
-        <li><b style="color:var(--red)">旧“无解”结论已撤回</b>：此前 Lv72、Lv73 的“无解”证明（空间投影 / Lean 4 证书 / 事件顺序必要条件）系 <code>solver.py</code> 的 MoveBlock 规则 bug——奇 parity 点击 MoveBlock 自己时错误使用了 S0 而非 S1。B 站视频 BV1164y1v75U 的 P9/P10 实际解出了这两关；修正后 Lv72 为 17 步、Lv73 为 23 步（均已逐步验证）。详见 <code>CORRECTION_2026-12-18.md</code>。</li>
+        <li><b style="color:var(--green)">最短解（已证）</b>：77 关。<code>solutions.json</code> 点击序列均通过 <code>solver.verify</code> 逐点击复验（全部 checked=true、首次 WIN 在最后一步、终点命中目标），且在修正后的模型下已证明不存在更短合法序列（见 <code>CERTIFICATION.md</code>）。★ 表示当前保存序列另有真机复验记录（Lv1/53/64/71）。Lv61 历史真机验证的是旧 55 步合法序列（含可删循环）；现保存 19 步最短解。</li>
+        <li><b style="color:var(--amber)">已验证解</b>：Lv74、Lv77、Lv79 共 3 关。点击序列逐步验证通过，但这些关卡含 MoveBlock；旧模型下的最短性证明不适用于修正后的规则，暂未重新证明最短（H−1 精确检验为 UNKNOWN/超时，不代表无解）。</li>
+        <li><b style="color:var(--red)">旧“无解”结论已撤回</b>：此前 Lv72、Lv73 的“无解”证明（空间投影 / Lean 4 证书 / 事件顺序必要条件）系 <code>solver.py</code> 的 MoveBlock 规则 bug——奇 parity 点击 MoveBlock 自己时错误使用了 S0 而非 S1。B 站视频 BV1164y1v75U 的 P9/P10 实际解出了这两关；修正后 Lv72 为 17 步、Lv73 为 23 步（均已证明最短）。详见 <code>CORRECTION_2026-12-18.md</code>。</li>
         <li><b>未知</b>：无（unknown=0）。</li>
       </ul>
       <h4>复现入口</h4>

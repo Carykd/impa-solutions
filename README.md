@@ -16,20 +16,20 @@ IMPA 第 1–80 关的解题步骤整理与展示：可交互回放的静态网�
 详见 [`CORRECTION_2026-12-18.md`](CORRECTION_2026-12-18.md)。
 
 - B 站视频 `BV1164y1v75U` 的 P9（Lv72）与 P10（Lv73）给出了真实通关过程；P9 的 21 步序列在修正后的模型下逐步验证通过（22 个盘面快照逐格一致）。
-- 修正后重新求解并持续收紧：**Lv72 = 17 步**、**Lv73 = 23 步**；另外 Lv51（10→7）、Lv52（10→9）、Lv77（31→28）、Lv78（26→25）也找到了更短解。
+- 修正后重新求解并持续收紧：**Lv72 = 17 步（已证最短）**、**Lv73 = 23 步（已证最短）**；另外 Lv51（10→7）、Lv52（10→9）、Lv77（31→28）、Lv78（26→25）也找到了更短解。
 - 旧解失效的 Lv67/70/74/75/76/79 已重算。
 
 ## 结果摘要（修正后）
 
 - **全部 80 关可解**：`data/solutions.json` 保存 80 条点击序列；每一步 `Level.apply` 均为 `checked=true`，
   首次 `win` 出现在最后一步，终态命中目标；累计 **903 步**。
-- **最短性**：74 关已在修正后的模型下证明最短（`optimal=true`）：
+- **最短性**：77 关已在修正后的模型下证明最短（`optimal=true`）：
   - Lv1–39 用 BFS 重新确认最短；
   - 不含 MoveBlock 的关卡（Lv1–50、Lv53–66）转移模型未变，沿用原最短性结果；
-  - Lv51/52/67/68/69/70 用 SAT 精确编码验证 `H=长度-1` UNSAT；Lv71 由 CP-SAT 验证 `H=15` INFEASIBLE；
-    Lv75/78/80 由必要条件下界模型（`compact_lb3` / `compact_lb`）在修正后模型下验证 `H=长度-1` INFEASIBLE。
-- **已验证（最短未证）**：Lv72、Lv73、Lv74、Lv76、Lv77、Lv79 共 6 关。这些关卡含 MoveBlock，当前解逐步验证通过，
-  但修正后模型下尚未证明不存在更短序列（相关 H-1 精确检验返回 UNKNOWN，不代表无解）。
+  - Lv51/52/67/68/69/70 用 SAT 精确编码验证 `H=长度-1` UNSAT；Lv71（H=15）、Lv72（H=16）、Lv73（H=22）、Lv76（H=19）
+    由 CP-SAT 在修正后的精确模型下验证 INFEASIBLE；Lv75/78/80 由必要条件下界模型（`compact_lb3` / `compact_lb`）验证 `H=长度-1` INFEASIBLE。
+- **已验证（最短未证）**：Lv74、Lv77、Lv79 共 3 关。这些关卡含 MoveBlock，当前解逐步验证通过，
+  但修正后模型下尚未证明不存在更短序列（H−1 精确检验返回 UNKNOWN/超时，不代表无解）。
 - **无解关卡**：0。旧 `lean_proof/`、`lean_cert/` 仅作历史记录保留，**不可再引用**。
 
 ## GIF 演示
@@ -173,11 +173,11 @@ python tools/make_gifs.py --out gifs
 | 69 | 最短解（已证） | 10 | [回放](https://carykd.github.io/impa-solutions/#level=69) | [GIF](gifs/lv69.gif) |
 | 70 | 最短解（已证） | 12 | [回放](https://carykd.github.io/impa-solutions/#level=70) | [GIF](gifs/lv70.gif) |
 | 71 | 最短解（已证） | 16 | [回放](https://carykd.github.io/impa-solutions/#level=71) | [GIF](gifs/lv71.gif) |
-| 72 | 已验证解（最短未证） | 17 | [回放](https://carykd.github.io/impa-solutions/#level=72) | [GIF](gifs/lv72.gif) |
-| 73 | 已验证解（最短未证） | 23 | [回放](https://carykd.github.io/impa-solutions/#level=73) | [GIF](gifs/lv73.gif) |
+| 72 | 最短解（已证） | 17 | [回放](https://carykd.github.io/impa-solutions/#level=72) | [GIF](gifs/lv72.gif) |
+| 73 | 最短解（已证） | 23 | [回放](https://carykd.github.io/impa-solutions/#level=73) | [GIF](gifs/lv73.gif) |
 | 74 | 已验证解（最短未证） | 25 | [回放](https://carykd.github.io/impa-solutions/#level=74) | [GIF](gifs/lv74.gif) |
 | 75 | 最短解（已证） | 24 | [回放](https://carykd.github.io/impa-solutions/#level=75) | [GIF](gifs/lv75.gif) |
-| 76 | 已验证解（最短未证） | 20 | [回放](https://carykd.github.io/impa-solutions/#level=76) | [GIF](gifs/lv76.gif) |
+| 76 | 最短解（已证） | 20 | [回放](https://carykd.github.io/impa-solutions/#level=76) | [GIF](gifs/lv76.gif) |
 | 77 | 已验证解（最短未证） | 28 | [回放](https://carykd.github.io/impa-solutions/#level=77) | [GIF](gifs/lv77.gif) |
 | 78 | 最短解（已证） | 25 | [回放](https://carykd.github.io/impa-solutions/#level=78) | [GIF](gifs/lv78.gif) |
 | 79 | 已验证解（最短未证） | 25 | [回放](https://carykd.github.io/impa-solutions/#level=79) | [GIF](gifs/lv79.gif) |
