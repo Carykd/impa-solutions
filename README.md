@@ -16,18 +16,20 @@ IMPA 第 1–80 关的解题步骤整理与展示：可交互回放的静态网�
 详见 [`CORRECTION_2026-12-18.md`](CORRECTION_2026-12-18.md)。
 
 - B 站视频 `BV1164y1v75U` 的 P9（Lv72）与 P10（Lv73）给出了真实通关过程；P9 的 21 步序列在修正后的模型下逐步验证通过（22 个盘面快照逐格一致）。
-- 修正后重新求解：**Lv72 = 17 步**、**Lv73 = 23 步**（均已逐步验证通过）。
-- 旧解失效的 Lv67/70/74/75/76/79 已重算；Lv51（10→7）、Lv52（10→9）、Lv77（31→30）、Lv78（26→25）在正确规则下更短。
+- 修正后重新求解并持续收紧：**Lv72 = 17 步**、**Lv73 = 23 步**；另外 Lv51（10→7）、Lv52（10→9）、Lv77（31→28）、Lv78（26→25）也找到了更短解。
+- 旧解失效的 Lv67/70/74/75/76/79 已重算。
 
 ## 结果摘要（修正后）
 
 - **全部 80 关可解**：`data/solutions.json` 保存 80 条点击序列；每一步 `Level.apply` 均为 `checked=true`，
-  首次 `win` 出现在最后一步，终态命中目标；累计 **905 步**。
-- **最短性**：70 关已在修正后的模型下证明最短（`optimal=true`）：
+  首次 `win` 出现在最后一步，终态命中目标；累计 **903 步**。
+- **最短性**：74 关已在修正后的模型下证明最短（`optimal=true`）：
   - Lv1–39 用 BFS 重新确认最短；
   - 不含 MoveBlock 的关卡（Lv1–50、Lv53–66）转移模型未变，沿用原最短性结果；
-  - Lv51/52/67/68/69/70/77/78 用 SAT 精确编码检验 `H=长度-1` 返回 UNSAT。
-- **已验证（最短未证）**：Lv71–Lv80 共 10 关。这些关卡含 MoveBlock，旧模型下的最短性证明不适用于修正后的规则，暂未重新证明最短。
+  - Lv51/52/67/68/69/70 用 SAT 精确编码验证 `H=长度-1` UNSAT；Lv71 由 CP-SAT 验证 `H=15` INFEASIBLE；
+    Lv75/78/80 由必要条件下界模型（`compact_lb3` / `compact_lb`）在修正后模型下验证 `H=长度-1` INFEASIBLE。
+- **已验证（最短未证）**：Lv72、Lv73、Lv74、Lv76、Lv77、Lv79 共 6 关。这些关卡含 MoveBlock，当前解逐步验证通过，
+  但修正后模型下尚未证明不存在更短序列（相关 H-1 精确检验返回 UNKNOWN，不代表无解）。
 - **无解关卡**：0。旧 `lean_proof/`、`lean_cert/` 仅作历史记录保留，**不可再引用**。
 
 ## GIF 演示
@@ -38,8 +40,8 @@ IMPA 第 1–80 关的解题步骤整理与展示：可交互回放的静态网�
 - 当前点击方块白色描边；
 - 状态升高的方块绿色描边并显示 `+1`，状态降低的方块红色描边并显示 `-1`；
 - 顶部显示步数、parity 与进度条，终局显示 `WIN`；
-- 已证最短关卡页眉为 `最短解 · N 步 · 已证明最短（OPTIMAL）`，Lv71–Lv80 页眉为 `已验证解 · N 步 · 逐步模拟通过`；
-- Lv72.gif（17 步）、Lv73.gif（23 步）已重绘为真实解题步骤。
+- 已证最短关卡页眉为 `最短解 · N 步 · 已证明最短（OPTIMAL）`，其余关卡页眉为 `已验证解 · N 步 · 逐步模拟通过`；
+- Lv72.gif（17 步）、Lv73.gif（23 步）、Lv77.gif（28 步）等已重绘为真实解题步骤。
 
 在线总览页：https://carykd.github.io/impa-solutions/gifs.html
 
@@ -59,8 +61,7 @@ IMPA 第 1–80 关的解题步骤整理与展示：可交互回放的静态网�
 │   ├── verify_all.py                            # 全解模拟器验证（80/80）
 │   ├── make_gifs.py                             # 生成 gifs/*.gif
 │   ├── strict_audit_progress.py                 # 逐点击 checked/win/终态严格审计
-│   └── compact_bound.py / compact_lb*.py / ...  # 历史下界工具（基于旧模型，结论需按修正后模型理解）
-├── gifs.html / index.html / app.js              # 站点
+│   └── compact_bound.py / compact_lb*.py / ...  # 下界工具（基于修正后 solver/eff 运行时有效）
 ├── lean_proof/ · lean_cert/                     # 已撤回的旧“无解证明”历史资料（不可引用）
 ├── CERTIFICATION.md / RANK_AUDIT.md             # 历史文档（顶部已加撤回说明）
 ├── CORRECTION_2026-12-18.md                     # 更正说明（根因、证据、修正后结果）
@@ -171,16 +172,16 @@ python tools/make_gifs.py --out gifs
 | 68 | 最短解（已证） | 18 | [回放](https://carykd.github.io/impa-solutions/#level=68) | [GIF](gifs/lv68.gif) |
 | 69 | 最短解（已证） | 10 | [回放](https://carykd.github.io/impa-solutions/#level=69) | [GIF](gifs/lv69.gif) |
 | 70 | 最短解（已证） | 12 | [回放](https://carykd.github.io/impa-solutions/#level=70) | [GIF](gifs/lv70.gif) |
-| 71 | 已验证解（最短未证） | 16 | [回放](https://carykd.github.io/impa-solutions/#level=71) | [GIF](gifs/lv71.gif) |
+| 71 | 最短解（已证） | 16 | [回放](https://carykd.github.io/impa-solutions/#level=71) | [GIF](gifs/lv71.gif) |
 | 72 | 已验证解（最短未证） | 17 | [回放](https://carykd.github.io/impa-solutions/#level=72) | [GIF](gifs/lv72.gif) |
 | 73 | 已验证解（最短未证） | 23 | [回放](https://carykd.github.io/impa-solutions/#level=73) | [GIF](gifs/lv73.gif) |
 | 74 | 已验证解（最短未证） | 25 | [回放](https://carykd.github.io/impa-solutions/#level=74) | [GIF](gifs/lv74.gif) |
-| 75 | 已验证解（最短未证） | 24 | [回放](https://carykd.github.io/impa-solutions/#level=75) | [GIF](gifs/lv75.gif) |
+| 75 | 最短解（已证） | 24 | [回放](https://carykd.github.io/impa-solutions/#level=75) | [GIF](gifs/lv75.gif) |
 | 76 | 已验证解（最短未证） | 20 | [回放](https://carykd.github.io/impa-solutions/#level=76) | [GIF](gifs/lv76.gif) |
-| 77 | 已验证解（最短未证） | 30 | [回放](https://carykd.github.io/impa-solutions/#level=77) | [GIF](gifs/lv77.gif) |
-| 78 | 已验证解（最短未证） | 25 | [回放](https://carykd.github.io/impa-solutions/#level=78) | [GIF](gifs/lv78.gif) |
+| 77 | 已验证解（最短未证） | 28 | [回放](https://carykd.github.io/impa-solutions/#level=77) | [GIF](gifs/lv77.gif) |
+| 78 | 最短解（已证） | 25 | [回放](https://carykd.github.io/impa-solutions/#level=78) | [GIF](gifs/lv78.gif) |
 | 79 | 已验证解（最短未证） | 25 | [回放](https://carykd.github.io/impa-solutions/#level=79) | [GIF](gifs/lv79.gif) |
-| 80 | 已验证解（最短未证） | 26 | [回放](https://carykd.github.io/impa-solutions/#level=80) | [GIF](gifs/lv80.gif) |
+| 80 | 最短解（已证） | 26 | [回放](https://carykd.github.io/impa-solutions/#level=80) | [GIF](gifs/lv80.gif) |
 
 </details>
 
