@@ -1887,8 +1887,15 @@
    40
   ],
   "len": 28,
-  "optimal": false,
-  "log": []
+  "optimal": true,
+  "log": [
+   [
+    27,
+    "INFEASIBLE",
+    0.0,
+    "re-verified under fixed MoveBlock model"
+   ]
+  ]
  },
  "78": {
   "seq": [
