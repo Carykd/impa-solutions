@@ -94,8 +94,8 @@
     const c = META.counts;
     $('globalStats').innerHTML = `
       <div class="stat-cell blue"><div class="stat-num">${c.levels}</div><div class="stat-label">全部关卡</div></div>
-      <div class="stat-cell green"><div class="stat-num">${c.solved}</div><div class="stat-label">最短解</div></div>
-      <div class="stat-cell red"><div class="stat-num">${c.impossible}</div><div class="stat-label">无解证明</div></div>
+      <div class="stat-cell green"><div class="stat-num">${c.solved}</div><div class="stat-label">可解关卡</div></div>
+      <div class="stat-cell amber"><div class="stat-num">${c.verified != null ? c.verified : (c.solved - c.optimal)}</div><div class="stat-label">已验证（最短未证）</div></div>
       <div class="stat-cell green"><div class="stat-num">${c.optimal}</div><div class="stat-label">已证最短</div></div>
       <div class="stat-cell"><div class="stat-num">${c.totalSteps}</div><div class="stat-label">解总步数</div></div>
       <div class="stat-cell"><div class="stat-num">${c.totalBlocks}</div><div class="stat-label">方块总数</div></div>
@@ -107,7 +107,9 @@
     const q = searchQuery.toLowerCase();
     return Array.from({ length: 80 }, (_, i) => i + 1).filter((n) => {
       const lv = levelObj(n);
-      if (currentFilter !== 'all' && lv.status !== currentFilter) return false;
+      if (currentFilter === 'verified') { if (!(lv.status === 'solved' && !lv.optimal)) return false; }
+      else if (currentFilter === 'optimal') { if (!(lv.status === 'solved' && lv.optimal)) return false; }
+      else if (currentFilter !== 'all' && lv.status !== currentFilter) return false;
       if (!q) return true;
       return String(n).includes(q) || `lv${n}`.includes(q);
     });
@@ -123,7 +125,7 @@
     list.innerHTML = nums.map((n) => {
       const lv = levelObj(n);
       let meta;
-      if (lv.solution) meta = `${lv.solution.length} 步${lv.optimal ? ' · 已证最短' : ''} · ${lv.N} 块`;
+      if (lv.solution) meta = `${lv.solution.length} 步${lv.optimal ? ' · 已证最短' : ' · 已验证'} · ${lv.N} 块`;
       else if (lv.status === 'impossible') meta = '无解证明';
       else if (lv.status === 'unknown') meta = '未知';
       else meta = `${lv.N} 块`;
@@ -166,8 +168,8 @@
       ? ` · 最早第 ${level.solution.winAt} 步通关（末尾 ${level.solution.length - level.solution.winAt} 步冗余）`
       : '';
     const solutionSub = level.solution
-      ? `solver.verify ${level.solution.verified ? '✓ 通过' : '✗ 未通过'}${level.solution.allChecked ? ' · 全部 checked' : ''}${level.solution.winAt ? ` · 第 ${level.solution.winAt} 步触发 WIN` : ''}${earlyWin}${level.optimal ? ' · 已证明最短' : ''}`
-      : level.status === 'impossible' ? '任意有限长度无解（Lean 4 已形式化证明）' : '暂无结果';
+      ? `solver.verify ${level.solution.verified ? '✓ 通过' : '✗ 未通过'}${level.solution.allChecked ? ' · 全部 checked' : ''}${level.solution.winAt ? ` · 第 ${level.solution.winAt} 步触发 WIN` : ''}${earlyWin}${level.optimal ? ' · 已证明最短' : ' · 已验证（最短未重证）'}`
+      : level.status === 'impossible' ? '旧“无解”结论已撤回' : '暂无结果';
     const device = level.deviceVerified ? '当前解已真机验证' : (level.historicalDeviceVerified ? '历史 55 步真机通过；当前解仅模拟器复验' : (level.solution ? '仅模拟器复验' : '—'));
     $('summaryGrid').innerHTML = `
       <div class="summary-card">
@@ -547,19 +549,14 @@
   function renderReport(level) {
     const c = META.counts;
     const proofLines = level.status === 'impossible'
-      ? (level.n === 72 ? [
-          '证明范围：任意有限长度序列；不是固定 T 枚举。',
-          'Lean 4 形式化：定理 level72_no_verified_seq（无 sorry；证书 lean_cert/lv72.cert）。',
-          'Python 空间投影严格审计交叉验证通过；详见 CERTIFICATION.md。',
-        ] : [
-          '证明范围：任意有限长度序列；不是固定 T 枚举。',
-          'Lean 4 形式化：定理 level73_no_verified_seq（无 sorry；证书 lean_cert/lv73.cert）。',
-          '另有 order_proof.py / last_rank.py 两套必要条件 CP-SAT 模型 INFEASIBLE；详见 CERTIFICATION.md、RANK_AUDIT.md。',
-        ])
+      ? [
+          '旧版“无解”结论已撤回：MoveBlock 在奇 parity 被点击时，旧求解器错误使用了 S0 列表而不是 S1 列表。',
+          '旧的无界无解证明（空间投影 / Lean 证书 / 事件顺序必要条件）均建立在错误的状态转移上，已作废；详见 CORRECTION_2026-12-18.md。',
+        ]
       : level.status === 'unknown'
         ? [
-            '当前没有已验证点击序列，也没有无界无解证明。',
-            '相关记录见 CERTIFICATION.md。',
+            '当前没有已验证点击序列。',
+            '详见 README / CORRECTION_2026-12-18.md。',
           ]
         : [
             `点击序列长度 ${level.solution.length}；逐步模拟状态、parity、checked、win 全部可在左侧回放查看。`,
@@ -567,12 +564,12 @@
               ? [`注意：第 ${level.solution.winAt} 步已首次触发 win；保存序列末尾 ${level.solution.length - level.solution.winAt} 步为冗余尾缀。`]
               : []),
             `solver.verify 复验：${level.solution.verified ? '通过（全部点击 checked=true）' : '未通过'}`,
-            level.optimal ? '最短性：已证明不存在更短合法序列（精确 CP-SAT/SAT 或必要条件顺序/后缀下界模型；见 CERTIFICATION.md）。' : '最短性：尚未证明。',
+            level.optimal ? '最短性：已证明不存在更短合法序列（SAT 不可行或等价精确证明；见 CERTIFICATION.md）。' : '最短性：修正后的 MoveBlock 规则下尚未重新证明最短（仅逐步验证通过；旧模型下的最短性证明已撤回）。',
             level.deviceVerified
               ? '真机复验：是（当前保存序列已真机通关）'
               : (level.deviceNote ? `真机复验：${level.deviceNote}` : '真机复验：尚未单独记录（仅精确模拟器复验）'),
             level.n === 61 ? 'Lv61 补充：旧 55 步序列含可删循环，非最短；T=1..18 已全部 INFEASIBLE。' : '',
-            '全库复验入口：python verify_all.py（78/80 通过，缺 Lv72/Lv73）；全部 78 解已证最短。',
+            `全库复验入口：python tools/verify_all.py（${c.solved}/${c.levels} 全部通过；总步数 ${c.totalSteps}；${c.optimal} 关已证最短，${c.solved - c.optimal} 关为已验证解）。`,
           ];
     const seqText = level.solution ? JSON.stringify(level.solution.seq) : '（无已验证解）';
     $('reportBox').innerHTML = `
@@ -589,7 +586,7 @@
             <li>MoveBlock：${level.moves.length} 个${level.moves.length ? `（${level.moves.map((x) => '#' + x).join(' ')}）` : ''}；Link 对：${level.linkPairs.length ? level.linkPairs.map((p) => `#${p[0]}↔#${p[1]}`).join(' ') : '无'}</li>
             <li>初始：<code>${level.initString}</code></li>
             <li>目标：<code>${level.target0String}</code>${level.parityTargetDependent ? ` / <code>${level.target1String}</code>` : ''}</li>
-            <li>状态统计：最短解 ${c.solved} / 已证最短 ${c.optimal || c.solved} / 无解证明 ${c.impossible} / 未知 ${c.unknown}（共 ${c.levels} 关）</li>
+            <li>状态统计：可解 ${c.solved} / 已证最短 ${c.optimal} / 已验证（最短未证）${c.verified != null ? c.verified : (c.solved - c.optimal)} / 无解 ${c.impossible} / 未知 ${c.unknown}（共 ${c.levels} 关）</li>
           </ul>
         </div>
         <div class="kv-block">
@@ -617,11 +614,10 @@
       lines.push(`- 解长：${level.solution.length} 步${level.optimal ? '（已证明最短）' : ''}${level.solution.winAt && level.solution.winAt !== level.solution.length ? `（第 ${level.solution.winAt} 步已首次 WIN；末尾 ${level.solution.length - level.solution.winAt} 步为冗余尾缀）` : ''}`);
       lines.push(`- 点击序列（0-based，\`solver.apply\` 参数顺序）：\`[${level.solution.seq.join(', ')}]\``);
       lines.push(`- 模拟器复验：\`solver.verify\` ${level.solution.verified ? '通过' : '未通过'}${level.solution.allChecked ? '（全部点击 checked=true）' : ''}${level.solution.winAt ? `（第 ${level.solution.winAt} 步 win）` : ''}`);
-      lines.push(`- 最短性：${level.optimal ? '已证明不存在更短合法序列（见 CERTIFICATION.md）' : '尚未证明'}`);
+      lines.push(`- 最短性：${level.optimal ? '已证明不存在更短合法序列（见 CERTIFICATION.md）' : '尚未在修正后的 MoveBlock 规则下重新证明（仅逐步验证通过）'}`);
       lines.push(`- 真机复验：${level.deviceVerified ? '是（当前保存序列已真机通关）' : (level.deviceNote ? `否（${level.deviceNote}）` : '未单独记录（仅模拟器复验）')}`);
     } else if (level.status === 'impossible') {
-      lines.push(`- 无界无解证明：Lean 4 定理 \`level${level.n}_no_verified_seq\`（无 sorry；证书 \`lean_cert/lv${level.n}.cert\`）。`);
-      lines.push('- 结论：在当前 `levels.json` + `solver.py` 精确模型下任意有限长度均无解；详见 `CERTIFICATION.md`。');
+      lines.push('- 旧版“无解”结论已撤回（MoveBlock 奇 parity 自身 boost 列表的建模 bug，见 `CORRECTION_2026-12-18.md`）。');
     }
     lines.push(`- 输入哈希：\`levels.json\` \`${META.hashes['levels.json']}\`；\`solver.py\` \`${META.hashes['solver.py']}\``);
     return lines.join('\n');
@@ -629,10 +625,12 @@
 
   function makeProofText(level) {
     if (level.status === 'impossible') {
-      return `Lv${level.n} 在 levels.json + solver.py 精确模型下任意有限长度无解；Lean 4 定理 level${level.n}_no_verified_seq 已形式化证明（无 sorry，证书 lean_cert/lv${level.n}.cert），详见 CERTIFICATION.md。`;
+      return `Lv${level.n}：旧版“无解”结论已撤回（MoveBlock 奇 parity 自身 boost 列表的建模 bug，见 CORRECTION_2026-12-18.md）。`;
     }
     if (level.solution) {
-      return `Lv${level.n}：最短解，长度 ${level.solution.length} 步；solver.verify 通过（全部点击 checked=true），且已证明不存在更短合法序列（见 CERTIFICATION.md）${level.n === 61 ? '；Lv61 旧 55 步序列含可删循环，T=1..18 已全部 INFEASIBLE' : ''}${level.deviceVerified ? '；当前解已真机验证' : (level.deviceNote ? `；${level.deviceNote}` : '')}。`;
+      const base = `Lv${level.n}：${level.optimal ? '最短解（已证）' : '已验证解'}，长度 ${level.solution.length} 步；solver.verify 通过（全部点击 checked=true、首次 WIN 在最后一步）`;
+      const opt = level.optimal ? '；已证明不存在更短合法序列（见 CERTIFICATION.md）' : '；修正后的 MoveBlock 规则下尚未重新证明最短（仅逐步验证通过，见 CORRECTION_2026-12-18.md）';
+      return base + opt + `${level.n === 61 ? '；Lv61 旧 55 步序列含可删循环，T=1..18 已 INFEASIBLE' : ''}${level.deviceVerified ? '；当前解已真机验证' : (level.deviceNote ? `；${level.deviceNote}` : '')}。`;
     }
     return `Lv${level.n}：暂无结果。`;
   }
@@ -771,8 +769,8 @@
       const lv = levelObj(n);
       const types = TYPE_ORDER.filter((t) => lv.counts[t]).map((t) => `${t} ${lv.counts[t]}`).join(' · ');
       let result;
-      if (lv.solution) result = `${lv.solution.length} 步${lv.optimal ? '（最短）' : ''}${lv.solution.verified ? ' ✓' : ' ✗'}${lv.solution.winAt && lv.solution.winAt !== lv.solution.length ? `（${lv.solution.winAt} 步通关）` : ''}`;
-      else if (lv.status === 'impossible') result = '无解（Lean 证明）';
+      if (lv.solution) result = `${lv.solution.length} 步${lv.optimal ? '（最短）' : '（已验证）'}${lv.solution.verified ? ' ✓' : ' ✗'}${lv.solution.winAt && lv.solution.winAt !== lv.solution.length ? `（${lv.solution.winAt} 步通关）` : ''}`;
+      else if (lv.status === 'impossible') result = '旧“无解”已撤回';
       else result = '—';
       rows.push(`<tr data-level="${n}">
         <td><b>Lv${n}</b></td>
@@ -844,12 +842,13 @@
       </ul>
       <h4>状态含义（严格区分）</h4>
       <ul>
-        <li><b style="color:var(--green)">最短解（已证明）</b>：全部 78 个可解关卡的 <code>solutions.json</code> 点击序列均通过 <code>solver.verify</code> 逐点击复验（全部 checked=true、终点命中目标），且已证明不存在更短合法序列（精确 CP-SAT/SAT 或必要条件顺序/后缀下界模型，见 <code>CERTIFICATION.md</code>）。★ 表示当前保存序列另有真机复验记录（Lv1/53/64/71）。Lv61 历史真机验证的是旧 55 步合法序列（含可删循环）；现保存 19 步已证最短解。</li>
-        <li><b style="color:var(--red)">无解（已证明）</b>：Lv72 与 Lv73 在当前 <code>levels.json</code> + <code>solver.py</code> 精确模型下任意有限长度均不可达。Lean 4 定理 <code>level72_no_verified_seq</code> / <code>level73_no_verified_seq</code> 已完成形式化证明（无 sorry；证书 <code>lean_cert/lv72.cert</code>、<code>lean_cert/lv73.cert</code>），并有 Python 空间投影严格审计交叉验证；详见 <code>CERTIFICATION.md</code>。</li>
-        <li><b style="color:var(--amber)">未知</b>：无（unknown=0）。</li>
+        <li><b style="color:var(--green)">最短解（已证）</b>：70 关。<code>solutions.json</code> 点击序列均通过 <code>solver.verify</code> 逐点击复验（全部 checked=true、首次 WIN 在最后一步、终点命中目标），且在修正后的模型下已证明不存在更短合法序列（见 <code>CERTIFICATION.md</code>）。★ 表示当前保存序列另有真机复验记录（Lv1/53/64/71）。Lv61 历史真机验证的是旧 55 步合法序列（含可删循环）；现保存 19 步最短解。</li>
+        <li><b style="color:var(--amber)">已验证解</b>：Lv71–Lv80 共 10 关。点击序列逐步验证通过，但这些关卡含 MoveBlock；旧模型下的最短性证明不适用于修正后的规则，暂未重新证明最短。</li>
+        <li><b style="color:var(--red)">旧“无解”结论已撤回</b>：此前 Lv72、Lv73 的“无解”证明（空间投影 / Lean 4 证书 / 事件顺序必要条件）系 <code>solver.py</code> 的 MoveBlock 规则 bug——奇 parity 点击 MoveBlock 自己时错误使用了 S0 而非 S1。B 站视频 BV1164y1v75U 的 P9/P10 实际解出了这两关；修正后 Lv72 为 17 步、Lv73 为 23 步（均已逐步验证）。详见 <code>CORRECTION_2026-12-18.md</code>。</li>
+        <li><b>未知</b>：无（unknown=0）。</li>
       </ul>
-      <h4>复现入口（sandbox/impa）</h4>
-      <p><code>python verify_all.py</code> · <code>python compact_bound.py</code> · <code>python compact_lb3.py</code> · <code>python order_proof.py 72 73</code> · <code>python last_rank.py 72 73</code> · <code>lake build Main</code>（<code>lean_proof/</code>）</p>
+      <h4>复现入口</h4>
+      <p><code>python tools/verify_all.py</code>（80/80 通过）· <code>python tools/make_gifs.py --out gifs</code> · 修正说明 <code>CORRECTION_2026-12-18.md</code> · 数据 <code>data/levels.json</code> + <code>data/solutions.json</code> + <code>data/optimal_progress.json</code></p>
     `;
   }
 

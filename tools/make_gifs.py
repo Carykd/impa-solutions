@@ -117,8 +117,11 @@ def make_frame(lv, raw_level, state, prev_state, step, parity, step_info,
     if impossible:
         status_txt = "无解（已证明） · Lean 4 formal proof"
         status_color = RED
-    else:
+    elif optimal:
         status_txt = f"最短解 · {solution_len} 步 · 已证明最短（OPTIMAL）"
+        status_color = GREEN
+    else:
+        status_txt = f"已验证解 · {solution_len} 步 · 逐步模拟通过"
         status_color = GREEN
     d.text((36, 59), status_txt, font=f_sub, fill=status_color)
 

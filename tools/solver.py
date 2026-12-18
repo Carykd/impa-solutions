@@ -40,22 +40,24 @@ class Level:
             b=self.blocks[i]
             self.S0[i]=[mb2i[p] for f,p in b['blocklist'] if p in mb2i]
             self.S1[i]=[mb2i[p] for f,p in b['targetlist'] if p in mb2i]
-        # effective boost list per parity: start from base, add/remove move membership
-        # for j in S0: base has i; for j in S1: base lacks i
+        # effective boost list per parity (bugfix 2026-12-18):
+        # MoveBlock.MoveChange() swaps BlockList<->TagetBlockList on every valid click, so at
+        # parity p a MoveBlock's OWN active list is S_p[m]. Previously a clicked MoveBlock at
+        # odd parity used base/S0 instead of targetlist/S1, which wrongly made Lv72/Lv73 unsolvable.
         self.eff=[None,None]
         for p in (0,1):
             eff=[]
             for j in range(self.N):
+                if j in self.moves:
+                    eff.append(list(self.S0[j] if p==0 else self.S1[j]))
+                    continue
                 lst=list(self.base[j])
                 for m in self.moves:
                     S = self.S0[m] if p==0 else self.S1[m]
                     has = m in lst
                     want = (j in S)
-                    # avoid duplicate edges: only add if not present
                     if want and not has: lst.append(m)
-                    if not want and has and j not in (self.moves):
-                        # remove move m if j not in current S
-                        # only remove if it was added by move mechanics
+                    if not want and has:
                         lst=[x for x in lst if x!=m]
                 eff.append(lst)
             self.eff[p]=eff
